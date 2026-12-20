@@ -1,5 +1,5 @@
-// Ho1der-Shenhao/ancient-atlas V1.8.1 | 万界神豪Ho1der版V1.8.1 盛唐天下舆图与皇城后宫（已收编至 Stars0107/Ho1der-Shenhao）
-// 独立云端调用：import 'https://gcore.jsdelivr.net/gh/Stars0107/Ho1der-Shenhao@V1.8.1/ancient-atlas/index.js';
+// Ho1der-Shenhao/ancient-atlas V1.8.2 | 万界神豪Ho1der版V1.8.2 盛唐天下舆图与皇城后宫（已收编至 Stars0107/Ho1der-Shenhao）
+// 独立云端调用：import 'https://gcore.jsdelivr.net/gh/Stars0107/Ho1der-Shenhao@V1.8.2/ancient-atlas/index.js';
 (function () {
   'use strict';
 
@@ -1588,9 +1588,9 @@
 
   // ===== V1.7.34 盛唐古卷 3.3 全球高精矢量引擎（自托管 jsDelivr 双链 + 占领变色 + 算路启程） =====
   var V3_ASSET_BASES = [
-    'https://gcore.jsdelivr.net/gh/Stars0107/Ho1der-Shenhao@V1.8.1/ancient-atlas/assets/',
-    'https://testingcf.jsdelivr.net/gh/Stars0107/Ho1der-Shenhao@V1.8.1/ancient-atlas/assets/',
-    'https://raw.githubusercontent.com/Stars0107/Ho1der-Shenhao/V1.8.1/ancient-atlas/assets/'
+    'https://gcore.jsdelivr.net/gh/Stars0107/Ho1der-Shenhao@V1.8.2/ancient-atlas/assets/',
+    'https://testingcf.jsdelivr.net/gh/Stars0107/Ho1der-Shenhao@V1.8.2/ancient-atlas/assets/',
+    'https://raw.githubusercontent.com/Stars0107/Ho1der-Shenhao/V1.8.2/ancient-atlas/assets/'
   ];
   var v3 = {
     ready: false, loading: false, extent: 4096,
