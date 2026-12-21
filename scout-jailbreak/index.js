@@ -1,5 +1,5 @@
-// Ho1der-Shenhao/scout-jailbreak V1.8.5 | 万界神豪Ho1der版V1.8.5 星探档案记录与防劫持独立模块
-// 独立云端调用：import 'https://gcore.jsdelivr.net/gh/Stars0107/Ho1der-Shenhao@V1.8.5/scout-jailbreak/index.js';
+// Ho1der-Shenhao/scout-jailbreak V1.8.6 | 万界神豪Ho1der版V1.8.6 星探档案记录与防劫持独立模块
+// 独立云端调用：import 'https://gcore.jsdelivr.net/gh/Stars0107/Ho1der-Shenhao@V1.8.6/scout-jailbreak/index.js';
 // 说明：保留默认档案架构师预设、ATRI-B 沙盒推演预设与防劫持逻辑；已剔除含违规绕过条款的旧预设 ATRI-A。
 (function () {
   'use strict';
@@ -59,7 +59,7 @@
   }
 
   var api = {
-    version: 'V1.8.5',
+    version: 'V1.8.6',
     DEFAULT_CHAR_GUARD_PROMPT: DEFAULT_CHAR_GUARD_PROMPT,
     GUARD_PRESET_ATRI_B: GUARD_PRESET_ATRI_B,
     CHAR_GUARD_KEY: CHAR_GUARD_KEY,
