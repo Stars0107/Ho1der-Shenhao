@@ -460,7 +460,7 @@ var Rr='',Or=!1,Gr={"屄":[["白虎","standalone","粉嫩无毛饱满如软馒�
       noOrgasm: false,
       hiddenItems: [],
       afterglow: [],
-      dev: { 口舌: 0, 双乳: 0, 小穴: 0, 后庭: 0, 心智: 0 },
+      dev: { 口舌: 0, 双乳: 0, 小穴: 0, 后庭: 0, 美臀: 0 },
       skills: { 口: 0, 手: 0, 足: 0, 交: 0, 后: 0, 乳: 0 },
       lastExp: { userOrg: exp.userOrg, userCream: exp.userCream, otherOrg: exp.otherOrg, otherCream: exp.otherCream, fillMl: exp.fillMl },
       lastMsgId: ''
@@ -484,6 +484,7 @@ var Rr='',Or=!1,Gr={"屄":[["白虎","standalone","粉嫩无毛饱满如软馒�
     var hasHandFact = /手交|手法娴熟/.test(combinedFact);
     var hasFootFact = /足交|玉足伺候|足技/.test(combinedFact);
     var hasTitFact = /乳交|胸夹/.test(combinedFact);
+    var hasHipFact = /拍臀|揉臀|捏臀|抓臀|打屁股|鞭臀|臀交|素股|股间摩擦|后入[^。！？\n]{0,6}(?:拍|撞|揉|抓|臀)|臀部[^。！？\n]{0,6}(?:敏感|开发|调教)/.test(combinedFact);
 
     // 无明确性经历计数、无人设经验词、且非明确开放式/有子嗣者 → 同样从 0 起步
     var priorScore = 0;
@@ -495,7 +496,7 @@ var Rr='',Or=!1,Gr={"屄":[["白虎","standalone","粉嫩无毛饱满如软馒�
     }
     if (isOpenStyle) priorScore = Math.max(priorScore, 22);
     if (hasKids && priorScore < 12) priorScore = 12;
-    if (priorScore <= 0 && !hasOralFact && !hasHandFact && !hasFootFact && !hasTitFact && !hasAnalFact) {
+    if (priorScore <= 0 && !hasOralFact && !hasHandFact && !hasFootFact && !hasTitFact && !hasAnalFact && !hasHipFact) {
       return shnSensualZeroResult(hasTat, exp);
     }
     var baseVag = shnSensualClamp(Math.min(55, priorScore));
@@ -511,7 +512,7 @@ var Rr='',Or=!1,Gr={"屄":[["白虎","standalone","粉嫩无毛饱满如软馒�
         双乳: hasTitFact ? shnSensualClamp(Math.max(15, Math.round(baseVag * 0.7))) : shnSensualClamp(Math.round(baseVag * 0.45)),
         小穴: baseVag,
         后庭: hasAnalFact ? shnSensualClamp(Math.max(12, Math.round(baseVag * 0.45))) : 0,
-        心智: shnSensualClamp(Math.round(baseVag * 0.35))
+        美臀: hasHipFact ? shnSensualClamp(Math.max(15, Math.round(baseVag * 0.6))) : shnSensualClamp(Math.round(baseVag * 0.4))
       },
       skills: {
         口: hasOralFact ? shnSensualClamp(Math.max(12, Math.round(baseVag * 0.55))) : 0,
@@ -545,7 +546,7 @@ var Rr='',Or=!1,Gr={"屄":[["白虎","standalone","粉嫩无毛饱满如软馒�
         双乳: devSrc.双乳 != null ? shnSensualClamp(devSrc.双乳) : seed.dev.双乳,
         小穴: devSrc.小穴 != null ? shnSensualClamp(devSrc.小穴) : seed.dev.小穴,
         后庭: devSrc.后庭 != null ? shnSensualClamp(devSrc.后庭) : seed.dev.后庭,
-        心智: devSrc.心智 != null ? shnSensualClamp(devSrc.心智) : seed.dev.心智
+        美臀: devSrc.美臀 != null ? shnSensualClamp(devSrc.美臀) : (devSrc.心智 != null ? shnSensualClamp(devSrc.心智) : seed.dev.美臀)
       },
       skills: {
         口: skSrc.口 != null ? shnSensualClamp(skSrc.口) : seed.skills.口,
@@ -575,7 +576,7 @@ var Rr='',Or=!1,Gr={"屄":[["白虎","standalone","粉嫩无毛饱满如软馒�
     if (dOrg > 0) {
       rec.dev.小穴 = shnSensualClamp(rec.dev.小穴 + Math.min(12, dOrg * 3));
       rec.skills.交 = shnSensualClamp(rec.skills.交 + Math.min(10, dOrg * 2));
-      rec.dev.心智 = shnSensualClamp(rec.dev.心智 + Math.min(8, dOrg * 2));
+      rec.dev.美臀 = shnSensualClamp(rec.dev.美臀 + Math.min(6, dOrg * 2));
       rec.arousal = shnSensualClamp(rec.arousal + Math.min(30, dOrg * 15));
       if (rec.afterglow.indexOf('残留余热') < 0 && rec.afterglow.length < 6) rec.afterglow.push('残留余热');
       changed = true;
@@ -783,8 +784,8 @@ var Rr='',Or=!1,Gr={"屄":[["白虎","standalone","粉嫩无毛饱满如软馒�
       rec.skills.后 = shnSensualClamp(rec.skills.后 + 2);
       hitIntimate = true;
     }
-    if (/调教|彻底臣服|屈服|彻底沦陷|羞辱/.test(roleText)) {
-      rec.dev.心智 = shnSensualClamp(rec.dev.心智 + 2);
+    if (/(?:拍打|拍击|拍揉|揉捏|揉弄|抓揉|爱抚|搓揉|抚摸|亲吻|轻咬|咬住|舔舐|啃咬|掌掴|抽打|鞭打)[^。！？\n]{0,6}(?:美臀|翘臀|丰臀|蜜臀|臀肉|臀瓣|屁股|臀部|后臀|圆臀)|(?:美臀|翘臀|丰臀|蜜臀|臀肉|臀瓣|屁股|臀部)[^。！？\n]{0,6}(?:轻颤|发烫|通红|微红|红肿|发软|紧绷|颤抖|扭动|夹紧|迎合)|臀交|素股|打屁股|打PP|后入/.test(roleText)) {
+      rec.dev.美臀 = shnSensualClamp(rec.dev.美臀 + 2);
       hitIntimate = true;
     }
     if (hitIntimate) {
@@ -883,7 +884,7 @@ var Rr='',Or=!1,Gr={"屄":[["白虎","standalone","粉嫩无毛饱满如软馒�
         双乳: shnSensualDevStage(rec.dev.双乳),
         小穴: shnSensualDevStage(rec.dev.小穴),
         后庭: shnSensualDevStage(rec.dev.后庭),
-        心智: shnSensualDevStage(rec.dev.心智)
+        美臀: shnSensualDevStage(rec.dev.美臀)
       }
     });
   }
