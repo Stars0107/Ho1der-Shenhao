@@ -6443,7 +6443,7 @@ window.__shnAncientAtlasApi = (function () {
     const txt = String((item && item.描述) || '') + ' ' + String((item && item.效果) || '');
     if (/(?:困难|极限|难度).*溢价|溢价\s*[+＋]?\s*\d+\s*%|已含.*溢价/.test(txt)) return true;
     const nm = String(itemName || '').trim();
-    const baseMap = { '洞察之眼': 1000, '人脉速达': 3000, '认知改写': 5000 };
+    const baseMap = { '洞察之眼': 1000, '人脉速达': 3000, '认知改写': 5000, '先天体质塑形': 2000, '造化易体令（随机特殊体质）': 1500 };
     if (baseMap[nm] && Math.abs(raw - Math.round(baseMap[nm] * mult)) <= 5) return true;
     return false;
   }
@@ -6774,6 +6774,7 @@ window.__shnAncientAtlasApi = (function () {
           hw.addEventListener('kdn-theme-tone-changed', onWvChanged);
           hw.addEventListener('shn-agent-ready', onWvChanged);
           hw.addEventListener('shn-mingqi-ready', onMingqiReady);
+          hw.addEventListener('shn-mingqi-updated', onMingqiReady);
           hw.addEventListener('shn-mvu-edited', onWvChanged);
           listenedWins.push(hw);
         }
@@ -7534,9 +7535,9 @@ window.__shnAncientAtlasApi = (function () {
     const time = safeText(v.时间 ?? v.time, '--');
     let weekday = '';
     if (date && date !== '--') {
-      const m = date.match(/^(\d{4})年(\d{1,2})月(\d{1,2})日/);
-      if (m) {
-        const day = new Date(+m[1], +m[2] - 1, +m[3]).getDay();
+      const _ud = typeof shnParseUnivDateDay === 'function' ? shnParseUnivDateDay(date) : null;
+      if (_ud) {
+        const day = new Date(_ud.ms).getUTCDay();
         weekday = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][day];
       }
     }
@@ -9783,7 +9784,7 @@ var ThomasReputation = (function () {
   function legacy(S){var rep=obj(S.名望系统),missing=[];['名望值','对外身价','圈层声望'].forEach(function(k){if(!Object.prototype.hasOwnProperty.call(rep,k))missing.push(k);});return {版本:VERSION,基线:{状态:'需核对',来源:'旧版基线',身份:'',依据:'旧档数值保留，公开身份尚未核对',确认编号:'',名望初值:num(rep.名望值)},缺失字段:missing,公开身份:[],待处理事件:[],去重摘要:{},结算记录:[],公开资产:{},里程碑:{},未核身价:num(rep.对外身价),时钟:{有效分钟:null,状态:'待核对'},预算:{},提示:''};}
   function state(S){var raw=obj(S.名望状态);if(raw.版本==='未迁移'){var old=legacy(S);old.缺失字段=Array.isArray(obj(S.名望系统)._缺失字段)?clone(S.名望系统._缺失字段):old.缺失字段;old.待处理事件=Array.isArray(raw.待处理事件)?clone(raw.待处理事件):[];return old;}var out=Object.assign(legacy(S),clone(raw));out.基线=Object.assign(legacy(S).基线,obj(raw.基线));['去重摘要','公开资产','里程碑','时钟','预算'].forEach(function(k){out[k]=obj(out[k]);});['公开身份','待处理事件','结算记录','缺失字段'].forEach(function(k){out[k]=Array.isArray(out[k])?out[k]:[];});out.版本=VERSION;return out;}
   function prepare(S){if(!S||typeof S!=='object'||Array.isArray(S))return S;return Object.prototype.hasOwnProperty.call(S,'名望状态')?S:Object.assign({},S,{名望状态:legacy(S)});}
-  function clock(date,time){var d=text(date).match(/^(\d{4})(?:年|[-/.])(\d{1,2})(?:月|[-/.])(\d{1,2})日?(?:\s.*)?$/),t=text(time).match(/^(\d{1,2})(?:[:：时])(\d{1,2})分?(?::\d{2})?$/);if(!d||!t)return null;var y=+d[1],m=+d[2],day=+d[3],h=+t[1],min=+t[2];if(y<1||y>9999||m<1||m>12||day<1||day>31||h>23||min>59)return null;var check=new Date(0);check.setUTCFullYear(y,m-1,day);check.setUTCHours(h,min,0,0);var utc=check.getTime();return check.getUTCFullYear()===y&&check.getUTCMonth()===m-1&&check.getUTCDate()===day?utc/60000:null;}
+  function clock(date,time){var _ud=typeof shnParseUnivDateDay==='function'?shnParseUnivDateDay(text(date)):null,t=text(time).match(/^(\d{1,2})(?:[:：时])(\d{1,2})分?(?::\d{2})?$/);if(!_ud||!t)return null;var h=+t[1],min=+t[2];if(h>23||min>59)return null;return Math.floor((_ud.ms+h*3600000+min*60000)/60000);}
   function stamp(S){return text(S.日期,60)+' '+text(S.时间,30);}
   function snapshot(S){return JSON.stringify([obj(S.名望系统),state(S)]);}
   function preview(S,request){var st=state(S),p=text(request.档位,40),circles=selectedCircles(request.圈层),basis=text(request.依据),identity=text(request.身份,180);
@@ -10568,9 +10569,9 @@ document.addEventListener('click',function(event){var el=event.target&&event.tar
   }
 
   function taskDateKey(str) {
-    const m = String(str || '').match(/(\d{4})年(\d{1,2})月(\d{1,2})日/);
-    if (!m) return null;
-    return (+m[1]) * 10000 + (+m[2]) * 100 + (+m[3]);
+    const _ud = typeof shnParseUnivDateDay === 'function' ? shnParseUnivDateDay(String(str || '')) : null;
+    if (!_ud) return null;
+    return _ud.y * 10000 + _ud.m * 100 + _ud.d;
   }
 
   function cycleDateToDays(str) {
@@ -10579,7 +10580,9 @@ document.addEventListener('click',function(event){var el=event.target&&event.tar
     const _ud = shnParseUnivDateDay(s); if (_ud) return _ud.day; let m;
     m = s.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*日/);
     if (m) {
-      const t = Date.UTC(2026, +m[1] - 1, +m[2]);
+      let _refY = 2026;
+      try { const _st = getLatestStatData(); const _rud = shnParseUnivDateDay(safeText(_st && _st.日期, '')); if (_rud) _refY = _rud.y; } catch (_) {}
+      const t = shnUtcMs(_refY, +m[1] - 1, +m[2]);
       return Number.isFinite(t) ? Math.floor(t / 86400000) : null;
     }
     m = s.match(/(\d{4})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{1,2})/);
@@ -10629,7 +10632,7 @@ document.addEventListener('click',function(event){var el=event.target&&event.tar
           }
         }
         if (!cycleDateToDays(dueStr)) {
-          const sexD = cycleDateToDays(safeText(f?.私密档案?.上次内射时间, ''));
+          const sexD = cycleDateToDays(safeText(f?.私密档案?.性经历?.与user?.最近一次内射, '') || safeText(f?.私密档案?.上次内射时间, ''));
           if (sexD !== null) {
             let h = 2166136261;
             const s = 'gestation#' + String(name || '');
@@ -10637,7 +10640,8 @@ document.addEventListener('click',function(event){var el=event.target&&event.tar
             const gDays = 259 + ((h >>> 0) % 17);
             const d = new Date((sexD + gDays) * 86400000);
             const p2 = n => String(n).padStart(2, '0');
-            dueStr = d.getUTCFullYear() + '年' + p2(d.getUTCMonth() + 1) + '月' + p2(d.getUTCDate()) + '日';
+            const _dy = d.getUTCFullYear();
+            dueStr = (_dy <= 0 ? ('公元前' + (1 - _dy)) : _dy) + '年' + p2(d.getUTCMonth() + 1) + '月' + p2(d.getUTCDate()) + '日';
             isConfirmed = false;
           }
         }
@@ -10985,13 +10989,15 @@ var ThomasShop = (function () {
   }
   function state(S){var raw=obj(obj(S).商城状态);return Object.assign({},raw,{版本:1,购买序号:Number(raw.购买序号)||0,常驻目录:obj(raw.常驻目录),搜索报价:obj(raw.搜索报价),生效记录:obj(raw.生效记录),购买回执:obj(raw.购买回执)})}
   function clock(S){
-    var d=text(S.日期,40),t=text(S.时间,20),dm=d.match(/^(\d{4})(?:年|[-/.])(\d{1,2})(?:月|[-/.])(\d{1,2})日?$/),tm=t.match(/^(\d{1,2})[:：](\d{2})$/);
-    if(!dm||!tm)return null;
-    var y=+dm[1],m=+dm[2],day=+dm[3],h=+tm[1],min=+tm[2],date=new Date(0);date.setUTCFullYear(y,m-1,day);date.setUTCHours(h,min,0,0);var ms=date.getTime();
-    if(y<1||y>9999||h>23||min>59||date.getUTCFullYear()!==y||date.getUTCMonth()!==m-1||date.getUTCDate()!==day)return null;
-    return Math.floor(ms/60000);
+    var d=text(S.日期,40),t=text(S.时间,20);
+    var _ud=typeof shnParseUnivDateDay==='function'?shnParseUnivDateDay(d):null;
+    var tm=t.match(/^(\d{1,2})[:：](\d{2})$/);
+    if(!_ud||!tm)return null;
+    var h=+tm[1],min=+tm[2];
+    if(h>23||min>59)return null;
+    return Math.floor((_ud.ms+h*3600000+min*60000)/60000);
   }
-  function label(minute){var d=new Date(minute*60000),pad=function(n){return String(n).padStart(2,'0')};return d.getUTCFullYear()+'年'+pad(d.getUTCMonth()+1)+'月'+pad(d.getUTCDate())+'日 '+pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())}
+  function label(minute){var d=new Date(minute*60000),y=d.getUTCFullYear(),pad=function(n){return String(n).padStart(2,'0')};return(y<=0?'公元前'+(1-y):y)+'年'+pad(d.getUTCMonth()+1)+'月'+pad(d.getUTCDate())+'日 '+pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())}
   function resolve(S,cat,source,id){
     var list=source==='fixed'?cat.商品:source==='search'?obj(state(S).搜索报价).商品:[];
     if(source==='featured'){var found=null;Object.keys(obj(S.系统商城)).forEach(function(name){try{var x=item(S.系统商城[name],name,true),fixed=(cat.商品||[]).find(function(c){return c.名称===x.名称});if(fixed)x=clone(fixed);if(x.商品编号===id)found=Object.assign(x,{货架名称:name})}catch(e){}});if(found)return found;}
@@ -12096,37 +12102,45 @@ function shnArchiveAgeText(name, role) {
   var _tm = (typeof rx4Terms === 'function') ? rx4Terms() : { realAge: '实际年龄', lookAge: '外表年龄' };
   return _tm.realAge + ' ' + safeText(pair.real) + ' · ' + _tm.lookAge + ' ' + safeText(pair.look);
 }
-function contraceptionProfileRows(role) {
+function contraceptionProfileRows(role, nameOpt) {
   var p=role&&role.私密档案;
   if(!p||typeof p!=='object'||Array.isArray(p))p={};
-  function text(value, fallback){var s=typeof value==='string'?value.trim():'';return s&&s!=='未知'?s:(fallback||'未知');}
+  function text(value, fallback){var s=typeof value==='string'?value.trim():'';return s&&s!=='未知'?s:(fallback||'未判定');}
   var use=p.避孕使用情况;
   if(!use||typeof use!=='object'||Array.isArray(use))use={};
   var states=['未知','未使用','有效使用','失败或破损','已事后补救'];
   var rawState=states.indexOf(use.状态)>=0?use.状态:'未知';
   var hasConfirm=typeof use.确认时间==='string'&&use.确认时间.trim()&&use.确认时间.trim()!=='未知'&&use.确认时间.trim()!=='尚未发生';
   var state=(rawState==='未知'&&!hasConfirm)?'未使用':rawState;
-  var curMethod=text(use.方式, state==='未使用'?'尚未发生亲密':'未知');
-  var confirmTime=text(use.确认时间, state==='未使用'?'尚未发生':'未知');
+  var curMethod=text(use.方式, state==='未使用'?'尚未发生亲密':'未判定');
+  var confirmTime=text(use.确认时间, state==='未使用'?'尚未发生':'未判定');
   var innerAtt=text(p.内射态度);
-  var innerCondFallback=innerAtt==='拒绝'?'无（明确拒绝）':((innerAtt==='接受'||innerAtt==='主动期待')?'无额外条件':'未知');
+  var innerCondFallback=innerAtt==='拒绝'?'无（明确拒绝）':((innerAtt==='接受'||innerAtt==='主动期待')?'无额外条件':'未判定');
   var pf=(p.防护方法与现状&&typeof p.防护方法与现状==='object')?p.防护方法与现状:{};
-  var pickPf=function(k,fb){var v=p[k];if(v===undefined||v===null||String(v).trim()==='')v=pf[k];return (v===undefined||v===null||String(v).trim()==='')?fb:String(v).trim();};
-  return [
-    ['避孕手段',pickPf('避孕手段','无')],
+  var pickPf=function(k){var v=p[k];if(v===undefined||v===null||String(v).trim()===''||String(v).trim()==='未知')v=pf[k];var s=(v===undefined||v===null)?'':String(v).trim();return (!s||s==='未知')?'未判定':s;};
+  var rows=[
+    ['避孕手段',pickPf('避孕手段')],
     ['当前避孕措施',curMethod],
-    ['避孕使用状态',state],
+    ['避孕使用状态',state==='未知'?'未判定':state],
     ['措施确认时间',confirmTime],
-    ['套子态度',pickPf('套子态度','视对象而定')],
-    ['最近防护事件',pickPf('最近防护事件','无')],
-    ['阴道健康隐患',pickPf('阴道健康隐患','健康无异常')],
-    ['肛门健康隐患',pickPf('肛门健康隐患','健康无异常')],
-    ['无套阴道交风险',pickPf('无套阴道交风险','无风险')],
-    ['无套肛交风险',pickPf('无套肛交风险','无风险')],
+    ['套子态度',pickPf('套子态度')],
+    ['最近防护事件',pickPf('最近防护事件')],
+    ['阴道健康隐患',pickPf('阴道健康隐患')],
+    ['肛门健康隐患',pickPf('肛门健康隐患')],
+    ['无套阴道交风险',pickPf('无套阴道交风险')],
+    ['无套肛交风险',pickPf('无套肛交风险')],
     ['内射态度',innerAtt],
     ['内射接受条件',text(p.内射接受条件, innerCondFallback)],
     ['生育意愿',text(p.生育意愿)]
   ];
+  try {
+    if (nameOpt && typeof getLatestStatData === 'function') {
+      var _st = getLatestStatData();
+      var _ht = _st && _st.生理周期系统 && _st.生理周期系统.防护提示 && _st.生理周期系统.防护提示[nameOpt];
+      if (_ht && typeof _ht === 'object' && _ht.提示) rows.push(['脚本防护核验', String(_ht.提示)]);
+    }
+  } catch (_e) {}
+  return rows;
 }
 
   function shnFindMingqiApi() {
@@ -13367,8 +13381,8 @@ function contraceptionProfileRows(role) {
         + '</div>';
     } catch (e) { return ''; }
   }
-  function contraceptionStatusPanel(role) {
-    const rows=contraceptionProfileRows(role);
+  function contraceptionStatusPanel(role, nameOpt) {
+    const rows=contraceptionProfileRows(role, nameOpt);
     if(!rows.length)return '';
     return '<div class="shn-sub-sec" data-contraception-profile>'
       + '<div class="shn-sub-title">避孕与生育措施</div>'
@@ -13450,8 +13464,9 @@ function uterusStatusPanel(raw, name) {
       pv('现任伴侣', pickSem(priv.配偶, isSingleU ? '无' : '未知')),
       pv('是否处女', priv.是否为处女 || '未知'),
       pv('初夜对象', pickSem(cleanUserTerm(priv.初夜对象), isVirginU ? '无（处女）' : '未知')),
-      pv('是否怀孕', pickSem(priv.是否怀孕, isVirginU ? '否' : '未知') + '(' + (priv.怀孕几率 || '0%') + ')'),
+      pv('是否怀孕', pickSem(priv.是否怀孕, isVirginU ? '否' : '未知') + '(' + (priv.怀孕几率 || '0%') + ')' + (pickSem(priv.是否怀孕, '') === '是' ? (' · ' + (priv.怀孕已告知 === '是' ? '已告知' : '未告知')) : '')),
       pv('现有子嗣', pickSem(priv.现有子嗣, isVirginU ? '无' : '未知')),
+      pv('排卵特征日', (Number(priv.排卵特征日) > 0 ? ('第 ' + Math.round(Number(priv.排卵特征日)) + ' 天') : '未知')),
       pv('生理周期', renderCycleCell(name, raw), true)
     ].join('');
     return '<div class="shn-fold-box is-pink" data-shn-private-panel title="' + tip + '">'
@@ -13465,7 +13480,7 @@ function uterusStatusPanel(raw, name) {
       + (m.excess > 0 ? '</div>' : '')
       + '</div></div>'
       + '<div class="shn-sub-sec">' + sexHistoryPanel(raw) + '</div>'
-      + contraceptionStatusPanel(raw)
+      + contraceptionStatusPanel(raw, name)
       + shnMingqiStatusPanel(raw, name)
       + '<div class="shn-sub-sec"><div class="shn-pv shn-tattoo-row"><span class="shn-label shn-tattoo-label">秘处淫纹：</span>' + (raw.私密档案?.纹身 || '无') + '</div></div>'
       + '</div>';
