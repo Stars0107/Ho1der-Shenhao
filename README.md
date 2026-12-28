@@ -1,4 +1,4 @@
-# Ho1der-Shenhao（万界神豪 Ho1der版 V1.8.15 云端前端资源）
+# Ho1der-Shenhao（万界神豪 Ho1der版 V1.8.16 云端前端资源）
 
 本仓库托管《万界神豪 Ho1der版 V1.8.9》角色卡所需的云端前端与资源文件，通过 jsDelivr（`gcore` 主线 + `testingcf` 备线）以锁定版本 Tag `V1.8.9` 分发，降低角色卡 PNG 体积。
 
@@ -54,6 +54,10 @@ Ho1der-Shenhao/
 - **沙漠潜行者 26 位原版核心人物升级为完整神豪星探档案**：`潜行者 · 人物·*`（`id=1520..1545`）全部改写为完整 `<CharacterCard>` 结构（单卡 2,290~3,012 字，均值 2,600 字），内嵌自 0.21.3 官方简体中文 APK 安全提取的原话台词，补齐生日、三围与罩杯、造型 DNA、美甲、怪癖、塑造节点、三层人际圈子、态度双轨与非露骨亲密边界字段。
 - **神豪星探新增「原作」子标签（仅 `desert_stalker` 舞台显示）**：支持浏览完整 `<CharacterCard>`、单卡 `接管进星探` / 二次确认 `覆盖` / `去定制页` 与顶部 `一键全部接管`；接管记录以 `source: 'custom'` 写入星探档案，`syncChatCharactersToWorldbook()` 自动关闭对应 `潜行者 · 人物·<X>` 静态母条目（停用亦保持关闭，删除至回收站后恢复母条目），杜绝重复注入。
 - **修复沙漠潜行者免生成白名单与档案切片前缀 Bug**：将 26 位原版人物名与别名拆分至舞台隔离的 `Q_DS`，在 `desert_stalker` 舞台无视 `同人模式` 开关直接免自动生成，同时消除与现代/华国同人舞台的误判；世界书档案切片正则同步兼容 `潜行者 · 人物·` 前缀。
+
+## V1.8.16 紧急修复
+- 修复 `V1.8.15` 在严格模式下 `phoneModQuickGenHtml`、`hudReadPhoneGen` 等 6 个函数误写在 `if (e && !e.__kdnInit)` 块作用域内，导致论坛设置、设置 API、直播设置与小手机参数面板报错「渲染异常：phoneModQuickGenHtml is not defined」的问题。
+- 修复 `hudNormPhoneGen` 内误引用 `SHN_REASONING_EFFORTS` 的问题（对齐为 `SHN_ER_REASONING_EFFORTS`）。
 
 ## V1.8.15 更新摘要
 - **小手机全局/分模块模型生成参数**：新增 `kdn_phone_gen_params_v1`，支持按厂商预设（Gemini Hydrogen/Neon、Gemini 3.8/3.6 Flash/Helium、DeepSeek 关闭思考、通用/其他厂商、极速模式 ≥16384）、全局 `Max Tokens` 下限、思考强度（`reasoning_effort`）、`Temperature / Top P` 与 6 大功能模块独立覆盖（论坛/朋友圈/新闻/商城/微信私信/直播），并在论坛、朋友圈、直播设置内提供快捷参数卡。
